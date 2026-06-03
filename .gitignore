@@ -1,0 +1,28 @@
+# Сборка
+/build/
+/build-*/
+/out/
+/cmake-build-*/
+*.o
+*.obj
+*.a
+*.lib
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Журналы по умолчанию
+sysmon.log
+*.tmp
+
+# IDE / редакторы
+.vs/
+.vscode/
+.idea/
+*.user
+CMakeUserPresets.json
+
+# ОС
+.DS_Store
+Thumbs.db

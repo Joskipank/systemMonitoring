@@ -1,0 +1,416 @@
+/* SysMon — веб-интерфейс мониторинга системы.
+   Тёмная «приборная панель»: моноширинные показания как герой,
+   у каждого канала (ЦП/ОЗУ/Диск) свой сигнальный цвет — как на осциллографе. */
+
+:root {
+    --bg: #0b0f14;
+    --panel: #121821;
+    --panel-2: #0e141c;
+    --line: #1e2730;
+    --text: #e6edf3;
+    --muted: #7d8896;
+    --dim: #4a5563;
+
+    --cpu: #3fb6a8;   /* бирюзовый */
+    --mem: #e3b341;   /* янтарный  */
+    --disk: #5aa0f2;  /* синий     */
+    --ok: #3fb950;
+    --warn: #d29922;
+    --err: #f85149;
+
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code",
+            Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+    --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    background:
+        radial-gradient(900px 500px at 80% -10%, rgba(90, 160, 242, 0.06), transparent 60%),
+        radial-gradient(700px 400px at 0% 0%, rgba(63, 182, 168, 0.05), transparent 55%),
+        var(--bg);
+    min-height: 100vh;
+}
+
+.wrap {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 22px 20px 60px;
+}
+
+/* ---------- Шапка ---------- */
+header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+}
+
+.brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.brand h1 {
+    font-family: var(--mono);
+    font-size: 20px;
+    letter-spacing: 0.5px;
+    margin: 0;
+    font-weight: 600;
+}
+
+.brand .dot {
+    color: var(--cpu);
+}
+
+.brand small {
+    color: var(--muted);
+    font-size: 12px;
+    font-family: var(--mono);
+}
+
+.status {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.live {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 0 rgba(63, 185, 80, 0.6);
+    animation: pulse 1.8s infinite;
+}
+
+.pulse.off {
+    background: var(--err);
+    animation: none;
+}
+
+@keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(63, 185, 80, 0.5); }
+    70%  { box-shadow: 0 0 0 7px rgba(63, 185, 80, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(63, 185, 80, 0); }
+}
+
+/* ---------- Вкладки ---------- */
+nav.tabs {
+    display: flex;
+    gap: 4px;
+    margin: 20px 0 18px;
+}
+
+nav.tabs button {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.15s;
+}
+
+nav.tabs button:hover { color: var(--text); }
+
+nav.tabs button.active {
+    background: var(--panel);
+    border-color: var(--line);
+    color: var(--text);
+}
+
+.tab { display: none; }
+.tab.active { display: block; }
+
+/* ---------- Карточки метрик ---------- */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.card {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 18px 14px;
+    position: relative;
+    overflow: hidden;
+}
+
+.card .label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.card .label .chip {
+    width: 10px; height: 10px; border-radius: 3px;
+}
+
+.card .value {
+    font-family: var(--mono);
+    font-size: 42px;
+    font-weight: 600;
+    margin: 6px 0 2px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.card .value .unit { font-size: 18px; color: var(--muted); }
+
+.card .sub {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    min-height: 16px;
+}
+
+.gauge {
+    height: 6px;
+    border-radius: 4px;
+    background: var(--line);
+    margin-top: 12px;
+    overflow: hidden;
+}
+
+.gauge > span {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 4px;
+    transition: width 0.45s ease, background 0.3s;
+}
+
+.card[data-k="cpu"]  .chip { background: var(--cpu); }
+.card[data-k="mem"]  .chip { background: var(--mem); }
+.card[data-k="disk"] .chip { background: var(--disk); }
+
+/* ---------- График ---------- */
+.panel {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-top: 14px;
+}
+
+.panel .head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+}
+
+.panel .head h2 {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin: 0;
+    color: var(--text);
+}
+
+.legend {
+    margin-left: auto;
+    display: flex;
+    gap: 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.legend i {
+    display: inline-block;
+    width: 14px; height: 3px;
+    border-radius: 2px;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+#chartWrap { padding: 14px 12px 6px; }
+#chart { width: 100%; height: 260px; display: block; }
+
+/* ---------- Ядра ЦП ---------- */
+.cores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 4px 18px 18px;
+}
+
+.core {
+    flex: 1 1 90px;
+    min-width: 80px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 10px;
+}
+
+.core .n {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.core .v {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+.core .bar {
+    height: 4px;
+    background: var(--line);
+    border-radius: 3px;
+    margin-top: 6px;
+    overflow: hidden;
+}
+
+.core .bar > span {
+    display: block; height: 100%; width: 0%;
+    background: var(--cpu);
+    transition: width 0.4s;
+}
+
+/* ---------- Журнал ---------- */
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+}
+
+.toolbar select, .toolbar button, .toolbar a.btn {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 7px 12px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.toolbar button:hover, .toolbar a.btn:hover { border-color: var(--dim); }
+.toolbar .spacer { margin-left: auto; }
+
+.logwrap {
+    max-height: 540px;
+    overflow: auto;
+    font-family: var(--mono);
+    font-size: 12.5px;
+}
+
+table.log {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table.log th {
+    position: sticky;
+    top: 0;
+    background: var(--panel);
+    color: var(--muted);
+    text-align: left;
+    font-weight: 500;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line);
+    z-index: 1;
+}
+
+table.log td {
+    padding: 7px 14px;
+    border-bottom: 1px solid rgba(30, 39, 48, 0.6);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+table.log tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+.lvl {
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 5px;
+    font-size: 11px;
+}
+.lvl.INFO  { color: var(--cpu);  background: rgba(63, 182, 168, 0.12); }
+.lvl.WARN  { color: var(--warn); background: rgba(210, 153, 34, 0.12); }
+.lvl.ERROR { color: var(--err);  background: rgba(248, 81, 73, 0.14); }
+
+td.msg { color: var(--muted); white-space: normal; }
+
+/* ---------- Отчёт ---------- */
+.reportbar {
+    display: flex;
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+}
+
+#report {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    padding: 18px;
+    margin: 0;
+    color: var(--text);
+}
+
+footer {
+    margin-top: 28px;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 11px;
+    text-align: center;
+}
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 760px) {
+    .cards { grid-template-columns: 1fr; }
+    .status { width: 100%; margin-left: 0; }
+    .brand h1 { font-size: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+}

@@ -36,3 +36,10 @@ if(MSVC)
 else()
   target_compile_options(sysmon PRIVATE -Wall -Wextra)
 endif()
+
+# ---- Приложения ----
+option(SYSMON_BUILD_APPS "Build backend server and standalone CLI" ON)
+if(SYSMON_BUILD_APPS)
+  add_subdirectory(apps/standalone)
+  add_subdirectory(apps/backend)
+endif()

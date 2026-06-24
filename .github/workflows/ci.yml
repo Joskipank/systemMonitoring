@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest ]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S all -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release -j 2
+
+      - name: Smoke test (analytics on sample log, Linux)
+        if: runner.os == 'Linux'
+        run: |
+          ./build/sysmon/apps/standalone/sysmon-cli --analyze data/sample.log
+          ./build/sysmon/apps/standalone/sysmon-cli --analyze data/sample.log --format json > /dev/null
+
+      - name: Smoke test (analytics on sample log, Windows)
+        if: runner.os == 'Windows'
+        run: |
+          .\build\sysmon\apps\standalone\Release\sysmon-cli.exe --analyze data\sample.log

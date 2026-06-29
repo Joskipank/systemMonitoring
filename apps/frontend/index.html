@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SysMon — мониторинг системы</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon"
+          href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230b0f14'/><path d='M2 10l3-4 3 3 3-5 3 6' stroke='%233fb6a8' stroke-width='1.4' fill='none'/></svg>">
+</head>
+<body>
+<div class="wrap">
+
+    <header>
+        <div class="brand">
+            <h1>sysmon<span class="dot">.</span>console</h1>
+            <small id="platform">платформа: —</small>
+        </div>
+        <div class="status">
+            <span class="live"><span class="pulse" id="pulse"></span><span id="connState">подключение…</span></span>
+            <span id="clock">--:--:--</span>
+        </div>
+    </header>
+
+    <nav class="tabs">
+        <button data-tab="dash" class="active">Панель</button>
+        <button data-tab="log">Журнал</button>
+        <button data-tab="rep">Отчёт</button>
+    </nav>
+
+    <section class="tab active" id="dash">
+        <div class="cards">
+            <div class="card" data-k="cpu">
+                <div class="label"><span class="chip"></span>Загрузка ЦП</div>
+                <div class="value"><span id="cpuVal">0.0</span><span class="unit">%</span></div>
+                <div class="sub" id="cpuSub">ядер: —</div>
+                <div class="gauge"><span id="cpuBar"></span></div>
+            </div>
+            <div class="card" data-k="mem">
+                <div class="label"><span class="chip"></span>Память</div>
+                <div class="value"><span id="memVal">0.0</span><span class="unit">%</span></div>
+                <div class="sub" id="memSub">— / —</div>
+                <div class="gauge"><span id="memBar"></span></div>
+            </div>
+            <div class="card" data-k="disk">
+                <div class="label"><span class="chip"></span>Диск</div>
+                <div class="value"><span id="diskVal">0.0</span><span class="unit">%</span></div>
+                <div class="sub" id="diskSub">— / —</div>
+                <div class="gauge"><span id="diskBar"></span></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="head">
+                <h2>История нагрузки</h2>
+                <div class="legend">
+                    <span><i style="background:var(--cpu)"></i>ЦП</span>
+                    <span><i style="background:var(--mem)"></i>ОЗУ</span>
+                    <span><i style="background:var(--disk)"></i>Диск</span>
+                </div>
+            </div>
+            <div id="chartWrap"><canvas id="chart"></canvas></div>
+        </div>
+
+        <div class="panel">
+            <div class="head"><h2>Загрузка по ядрам</h2></div>
+            <div class="cores" id="cores"><span style="color:var(--dim);font-family:var(--mono);font-size:12px;padding:14px">нет данных</span></div>
+        </div>
+    </section>
+
+    <section class="tab" id="log">
+        <div class="panel">
+            <div class="toolbar">
+                <span style="font-family:var(--mono);font-size:12px;color:var(--muted)">показать</span>
+                <select id="logLimit">
+                    <option value="50">50</option>
+                    <option value="100" selected>100</option>
+                    <option value="200">200</option>
+                    <option value="500">500</option>
+                </select>
+                <select id="logFilter">
+                    <option value="">все уровни</option>
+                    <option value="INFO">INFO</option>
+                    <option value="WARN">WARN</option>
+                    <option value="ERROR">ERROR</option>
+                </select>
+                <button id="logPause">⏸ пауза</button>
+                <div class="spacer"></div>
+                <a class="btn" href="/api/export.csv" download="sysmon-export.csv">↓ CSV</a>
+            </div>
+            <div class="logwrap">
+                <table class="log">
+                    <thead>
+                        <tr><th style="width:200px">время</th><th style="width:80px">уровень</th>
+                            <th style="width:70px">ЦП</th><th style="width:70px">ОЗУ</th>
+                            <th style="width:70px">Диск</th><th>сообщение</th></tr>
+                    </thead>
+                    <tbody id="logBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="tab" id="rep">
+        <div class="panel">
+            <div class="reportbar">
+                <button id="repRefresh">↻ обновить отчёт</button>
+                <a class="btn" href="/api/report.txt" download="sysmon-report.txt">↓ TXT</a>
+                <a class="btn" href="/api/report" target="_blank" rel="noopener">{ } JSON</a>
+                <a class="btn" href="/api/export.csv" download="sysmon-export.csv">↓ CSV</a>
+            </div>
+            <pre id="report">Загрузка отчёта…</pre>
+        </div>
+    </section>
+
+    <footer>SysMon · многопоточный сбор метрик + сигналы/слоты · данные обновляются автоматически</footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
